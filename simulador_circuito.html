@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citizen Assist AI — Simulador lógico do voto (GS26_2)</title>
+<style>
+  :root{--on:#16a34a;--off:#a3aec0;--ink:#1e293b;--muted:#64748b;--bg:#f6f7fb;--card:#fff;--accent:#1d4ed8;--warn:#b45309;--bad:#b91c1c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#0f172a;color:#fff;padding:18px 28px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px}
+  .aviso{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:16px}
+  .card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+  .var{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #eef0f4}
+  .var:last-child{border-bottom:0}
+  .tog{width:56px;height:30px;border-radius:15px;border:0;cursor:pointer;font-weight:700;font-size:15px;color:#fff;background:var(--off);flex:none}
+  .tog.on{background:var(--on)}
+  .var .nm{font-weight:700;width:18px}
+  .var .ds{font-size:12.5px;color:var(--muted);line-height:1.3}
+  .var .ds b{color:var(--ink)}
+  .bits{display:flex;gap:8px;margin-top:10px}
+  .bits input{flex:1;font:16px monospace;padding:8px;border:1px solid #cbd5e1;border-radius:8px}
+  .bits button{padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+  .res{border-radius:12px;padding:14px 16px;color:#fff}
+  .res.O{background:#1d4ed8}.res.F{background:#15803d}.res.I{background:#b45309}.res.X{background:#b91c1c}
+  .res .t{font-size:20px;font-weight:800}
+  .res .m{font-size:13.5px;margin-top:6px;line-height:1.4}
+  .res .s{font:13px monospace;margin-top:8px;opacity:.9}
+  svg{width:100%;height:auto;display:block}
+  .w{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+  .w.on{stroke:var(--on)}.w.off{stroke:var(--off)}
+  .dot.on{fill:var(--on)}.dot.off{fill:var(--off)}
+  .g{fill:#fff;stroke:var(--ink);stroke-width:2.2}
+  .g.on{fill:#ecfdf5}
+  .lbl{font:600 15px "Segoe UI",Arial,sans-serif;fill:var(--ink)}
+  .sm{font:12px "Segoe UI",Arial,sans-serif;fill:var(--muted)}
+  .val{font:700 12px monospace}
+  .val.on{fill:var(--on)}.val.off{fill:#94a3b8}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border:1px solid #e2e8f0;padding:4px 6px;text-align:center}
+  th{background:#f1f5f9}
+  tr.cur td{background:#fef9c3;font-weight:700}
+  tr.dc td{color:#94a3b8}
+  .km td{width:52px;height:40px;font:700 16px monospace}
+  .km td.one{color:var(--on)} .km td.x{color:#94a3b8}
+  .km td.cur{outline:3px solid #f59e0b;outline-offset:-3px;background:#fffbeb}
+  .km th{font:600 12px monospace}
+  .expr{font:14px monospace;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin:6px 0}
+  .count{font-size:12.5px;color:var(--muted);margin-top:6px}
+  footer{font-size:12px;color:var(--muted);padding:10px 0 30px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Citizen Assist AI — Módulo lógico: “Sou obrigado(a) a votar?”</h1>
+  <p>Global Solution GS26_2 · Computer Science · Simulador do circuito simplificado e do circuito original</p>
+</header>
+<div class="wrap">
+  <div class="aviso"><b>Aviso:</b> protótipo acadêmico. Não é canal oficial da Justiça Eleitoral, não consulta cadastro e não confirma nem concede direitos. Regras: Constituição Federal, art. 14, §§ 1º e 2º (consulta em 14/11/2026). Nenhum dado pessoal é coletado — as respostas ficam só no seu navegador.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card" id="painel-entradas">
+        <h2>Entradas (na data da eleição)</h2>
+        <div class="var"><button class="tog" data-v="A">0</button><span class="nm">A</span><span class="ds"><b>1</b> = tem 18 anos ou mais<br><b>0</b> = tem 16 ou 17 anos</span></div>
+        <div class="var"><button class="tog" data-v="B">0</button><span class="nm">B</span><span class="ds"><b>1</b> = tem 70 anos ou mais<br><b>0</b> = tem menos de 70 anos</span></div>
+        <div class="var"><button class="tog" data-v="C">0</button><span class="nm">C</span><span class="ds"><b>1</b> = é alfabetizado(a)<br><b>0</b> = é analfabeto(a)</span></div>
+        <div class="var"><button class="tog" data-v="D">0</button><span class="nm">D</span><span class="ds"><b>1</b> = conscrito em serviço militar obrigatório<br><b>0</b> = não está em serviço militar obrigatório</span></div>
+        <div class="bits"><input id="bits" placeholder="ou digite A B C D, ex.: 1010" maxlength="12"><button id="aplicar">Aplicar</button></div>
+        <div class="err" id="err"></div>
+      </div>
+      <div class="card" id="painel-saida">
+        <h2>Orientação ao cidadão</h2>
+        <div class="res" id="res"><div class="t" id="rt"></div><div class="m" id="rm"></div><div class="s" id="rs"></div></div>
+      </div>
+      <div class="card" id="painel-kmap">
+        <h2>Mapa de Karnaugh — F</h2>
+        <table class="km" id="km"></table>
+        <div class="expr">F = A'D' + BD' + C'D'</div>
+        <div class="count">Célula destacada = entrada atual · X = don't care (A=0, B=1 é impossível)</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="c3card">
+        <h2>Circuito final simplificado (De Morgan) — saídas F, O e I</h2>
+        <div class="expr">X = A·B'·C &nbsp;|&nbsp; F = (D + X)' &nbsp;|&nbsp; O = X·D' &nbsp;|&nbsp; I = D</div>
+        <svg id="c3" viewBox="0 0 760 370"></svg>
+        <div class="count">Portas: 2 NOT + 1 AND3 + 1 NOR2 + 1 AND2 = <b>5 portas</b> para as três saídas (F sozinha: NOT + AND3 + NOR2 = 3 portas).</div>
+      </div>
+      <div class="card" id="c2card">
+        <h2>Circuito simplificado de F (soma de produtos — Karnaugh)</h2>
+        <div class="expr">F = A'D' + BD' + C'D'</div>
+        <svg id="c2" viewBox="0 0 700 420"></svg>
+        <div class="count">Portas: 3 NOT + 3 AND2 + 1 OR3 = <b>7 portas</b> (9 entradas de porta).</div>
+      </div>
+      <div class="card" id="c1card">
+        <h2>Circuito original de F (forma canônica — soma de mintermos)</h2>
+        <div class="expr">F = A'B'C'D' + A'B'CD' + AB'C'D' + ABC'D' + ABCD' = Σm(0,2,8,12,14)</div>
+        <svg id="c1" viewBox="0 0 760 560"></svg>
+        <div class="count">Portas: 4 NOT + 5 AND4 + 1 OR5 = <b>10 portas</b> (25 entradas de porta).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="painel-tabela">
+    <h2>Tabela-verdade completa (linha atual destacada)</h2>
+    <table id="tt"></table>
+  </div>
+  <footer>Fontes: CF/1988, art. 14 (planalto.gov.br); TSE, “Eleitor em Dia: com qual idade posso tirar o título?” (2026); TRE-SP, “O voto é obrigatório para todos?” (23/04/2026). Consultas em 14/11/2026.</footer>
+</div>
+
+<script>
+const S = {A:0,B:0,C:0,D:0};
+const NS = 'http://www.w3.org/2000/svg';
+const nt = x => 1 - x;
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- motor de circuito ---------- */
+function Circuit(svg){
+  this.svg = svg; this.wires=[]; this.gates=[]; this.dots=[]; this.vals=[];
+  this.gW = el('g',{},svg); this.gG = el('g',{},svg); this.gT = el('g',{},svg);
+}
+const GEO = {
+  AND(n){ const sp=14, r=Math.max(16,(n*sp+6)/2), L=20;
+    return {r, w:L+r, path:`M0,${-r} L${L},${-r} A${r},${r} 0 0 1 ${L},${r} L0,${r} Z`,
+      pin:k=>[0,(k-(n-1)/2)*sp], out:[L+r,0]}; },
+  OR(n, bubble){ const sp=n>3?12:20, r=Math.max(20,(n*sp+10)/2), w=r+32, k=10;
+    const pin = kk=>{ const y=(kk-(n-1)/2)*sp, t=(y/r+1)/2; return [2*t*(1-t)*k, y]; };
+    return {r, w, path:`M0,${-r} Q${k},0 0,${r} Q${w*0.6},${r} ${w},0 Q${w*0.6},${-r} 0,${-r} Z`,
+      pin, out:[w+(bubble?9:0),0], bubble}; },
+  NOT(){ return {r:12, w:22, path:'M0,-12 L22,0 L0,12 Z', pin:()=>[0,0], out:[30,0], bubble:true}; }
+};
+Circuit.prototype.gate = function(type, n, x, y, ins, out, rot){
+  const geo = type==='NOR' ? GEO.OR(n,true) : type==='NOT' ? GEO.NOT() : GEO[type](n);
+  const g = {type, n, x, y, ins, out, rot:rot||0, geo};
+  const tr = p => { if(!g.rot) return [x+p[0], y+p[1]]; return [x-p[1], y+p[0]]; }; // rot 90 => aponta para baixo
+  g.pin = k => tr(geo.pin(k)); g.o = tr(geo.out);
+  const grp = el('g',{transform:`translate(${x},${y}) rotate(${g.rot})`}, this.gG);
+  g.body = el('path',{d:geo.path, class:'g'}, grp);
+  if (geo.bubble) { const bx = type==='NOT'?26:geo.w+4.5; g.bub = el('circle',{cx:bx,cy:0,r:4.5,class:'g'},grp); }
+  this.gates.push(g); return g;
+};
+Circuit.prototype.wire = function(net, pts){
+  const p = el('polyline',{points:pts.map(q=>q.join(',')).join(' '), class:'w off'}, this.gW);
+  this.wires.push({net, p});
+};
+Circuit.prototype.dot = function(net, q){ const d = el('circle',{cx:q[0],cy:q[1],r:4,class:'dot off'}, this.gW); this.dots.push({net,d}); };
+Circuit.prototype.text = function(t, x, y, cls, anchor){ const e=el('text',{x,y,class:cls||'lbl','text-anchor':anchor||'start'},this.gT); e.textContent=t; return e; };
+Circuit.prototype.value = function(net, x, y){ const e=el('text',{x,y,class:'val off'},this.gT); this.vals.push({net,e}); };
+Circuit.prototype.lamp = function(net, x, y, label){
+  this.wire(net, [[x-40,y],[x,y]]);
+  const c = el('circle',{cx:x+12,cy:y,r:12,class:'g'},this.gG); this.vals.push({net,lamp:c});
+  this.text(label, x+30, y+5);
+};
+Circuit.prototype.update = function(nets){
+  for (const w of this.wires) w.p.setAttribute('class','w '+(nets[w.net]?'on':'off'));
+  for (const d of this.dots) d.d.setAttribute('class','dot '+(nets[d.net]?'on':'off'));
+  for (const g of this.gates){ const v = nets[g.out]; g.body.setAttribute('class','g'+(v?' on':'')); if(g.bub) g.bub.setAttribute('class','g'+(v?' on':'')); }
+  for (const v of this.vals){
+    if (v.lamp){ v.lamp.setAttribute('style', `fill:${nets[v.net]?'#22c55e':'#e2e8f0'}`); }
+    else { v.e.textContent = nets[v.net]; v.e.setAttribute('class','val '+(nets[v.net]?'on':'off')); }
+  }
+};
+
+/* ---------- avaliação das redes ---------- */
+function nets(){
+  const {A,B,C,D} = S, n = {A,B,C,D, nA:nt(A), nB:nt(B), nC:nt(C), nD:nt(D)};
+  n.m0 = n.nA&n.nB&n.nC&n.nD; n.m2 = n.nA&n.nB&C&n.nD; n.m8 = A&n.nB&n.nC&n.nD;
+  n.m12 = A&B&n.nC&n.nD; n.m14 = A&B&C&n.nD;
+  n.Fcan = n.m0|n.m2|n.m8|n.m12|n.m14;
+  n.t1 = n.nA&n.nD; n.t2 = B&n.nD; n.t3 = n.nC&n.nD; n.Fsop = n.t1|n.t2|n.t3;
+  n.X = A&n.nB&C; n.F = nt(D|n.X); n.O = n.X&n.nD; n.I = D;
+  return n;
+}
+
+/* ---------- Circuito 1: canônico ---------- */
+function rails(c, vars, notOf, bottom){
+  // vars: {A:x,...}; notOf: lista de variáveis com NOT (rail X' em x+36)
+  for (const v in vars){
+    const x = vars[v];
+    c.text(v, x, 22, 'lbl', 'middle'); c.value(v, x+6, 40);
+    c.wire(v, [[x,28],[x,bottom]]);
+    if (notOf.includes(v)){
+      const xn = x+36;
+      c.dot(v,[x,52]); c.wire(v,[[x,52],[xn,52],[xn,58]]);
+      c.gate('NOT',1,xn,58,[v],'n'+v,90);
+      c.wire('n'+v,[[xn,88],[xn,bottom]]);
+      c.text(v+"'", xn+8, 104, 'sm');
+    }
+  }
+}
+function buildC1(){
+  const c = new Circuit(document.getElementById('c1'));
+  const X = {A:40,B:120,C:200,D:280};
+  rails(c, X, ['A','B','C','D'], 535);
+  const lit = (v,neg)=> neg ? [X[v]+36,'n'+v] : [X[v], v];
+  const terms = [['m0',[1,1,1,1]],['m2',[1,1,0,1]],['m8',[0,1,1,1]],['m12',[0,0,1,1]],['m14',[0,0,0,1]]];
+  const ys = [150,240,330,420,505], ands=[];
+  terms.forEach(([net,negs],i)=>{
+    const g = c.gate('AND',4,410,ys[i],[],net); ands.push(g);
+    ['A','B','C','D'].forEach((v,k)=>{ const [x,nn] = lit(v,negs[k]); const p=g.pin(k); c.dot(nn,[x,p[1]]); c.wire(nn,[[x,p[1]],p]); });
+    c.text(net, 418, ys[i]+4, 'sm');
+  });
+  const or = c.gate('OR',5,590,330,[],'Fcan'); const xm=[515,530,0,530,515];
+  ands.forEach((g,i)=>{ const p=or.pin(i), o=g.o;
+    if(i===2) c.wire(g.out,[o,p]); else c.wire(g.out,[o,[xm[i],o[1]],[xm[i],p[1]],p]); });
+  c.lamp('Fcan', or.o[0]+45, 330, 'F');
+  return c;
+}
+
+/* ---------- Circuito 2: SOP simplificada ---------- */
+function buildC2(){
+  const c = new Circuit(document.getElementById('c2'));
+  const X = {A:40,B:120,C:200,D:280};
+  rails(c, X, ['A','C','D'], 400);
+  const terms = [['t1',[[X.A+36,'nA'],[X.D+36,'nD']],"A'D'"],['t2',[[X.B,'B'],[X.D+36,'nD']],"BD'"],['t3',[[X.C+36,'nC'],[X.D+36,'nD']],"C'D'"]];
+  const ys=[160,260,360], ands=[];
+  terms.forEach(([net,ins,lb],i)=>{
+    const g=c.gate('AND',2,410,ys[i],[],net); ands.push(g);
+    ins.forEach(([x,nn],k)=>{ const p=g.pin(k); c.dot(nn,[x,p[1]]); c.wire(nn,[[x,p[1]],p]); });
+    c.text(lb, 465, ys[i]-14, 'sm');
+  });
+  const or=c.gate('OR',3,560,260,[],'Fsop');
+  ands.forEach((g,i)=>{ const p=or.pin(i), o=g.o; if(i===1) c.wire(g.out,[o,p]); else c.wire(g.out,[o,[515,o[1]],[515,p[1]],p]); });
+  c.lamp('Fsop', or.o[0]+45, 260, 'F');
+  return c;
+}
+
+/* ---------- Circuito 3: final De Morgan ---------- */
+function buildC3(){
+  const c = new Circuit(document.getElementById('c3'));
+  const inp = (v,y)=>{ c.text(v,14,y+5); c.value(v,30,y-8); };
+  inp('A',60); inp('B',120); inp('C',180); inp('D',300);
+  const nb = c.gate('NOT',1,90,120,['B'],'nB');
+  const and3 = c.gate('AND',3,220,120,[],'X');
+  c.wire('A',[[30,60],[190,60],[190,and3.pin(0)[1]],and3.pin(0)]);
+  c.wire('B',[[30,120],[90,120]]);
+  c.wire('nB',[nb.o,and3.pin(1)]); c.text("B'",135,112,'sm');
+  c.wire('C',[[30,180],[190,180],[190,and3.pin(2)[1]],and3.pin(2)]);
+  const nor = c.gate('NOR',2,390,170,[],'F');
+  const andO = c.gate('AND',2,390,262,[],'O');
+  c.text('X = AB\'C',272,108,'sm');
+  c.wire('X',[and3.o,[330,120],[330,nor.pin(0)[1]],nor.pin(0)]);
+  c.dot('X',[330,nor.pin(0)[1]]);
+  c.wire('X',[[330,nor.pin(0)[1]],[330,andO.pin(0)[1]],andO.pin(0)]);
+  c.wire('D',[[30,300],[290,300]]);
+  c.dot('D',[290,300]);
+  c.wire('D',[[290,300],[290,nor.pin(1)[1]],nor.pin(1)]);
+  c.dot('D',[230,300]);
+  c.wire('D',[[230,300],[230,345],[250,345]]);
+  const nd = c.gate('NOT',1,250,345,['D'],'nD');
+  c.wire('nD',[nd.o,[355,345],[355,andO.pin(1)[1]],andO.pin(1)]); c.text("D'",292,337,'sm');
+  c.wire('F',[nor.o,[540,170]]);
+  c.wire('O',[andO.o,[540,262]]);
+  c.wire('I',[[290,300],[540,300]]);
+  c.lamp('F',580,170,'F (facultativo)'); c.lamp('O',580,262,'O (obrigatório)'); c.lamp('I',580,312,'I (impedido)');
+  c.wire('I',[[540,300],[540,312]]);
+  return c;
+}
+
+/* ---------- tabela-verdade e K-map ---------- */
+function regra(a,b,c,d){ if(!a&&b) return 'X'; if(d) return 'I'; if(!a||b||!c) return 'F'; return 'O'; }
+function buildTT(){
+  const t = document.getElementById('tt');
+  let h = '<tr><th>m</th><th>A</th><th>B</th><th>C</th><th>D</th><th>F</th><th>O</th><th>I</th><th>Orientação</th></tr>';
+  for (let m=0;m<16;m++){
+    const a=m>>3&1,b=m>>2&1,c=m>>1&1,d=m&1, r=regra(a,b,c,d);
+    const F = r==='X'?'X':+(r==='F'), O = r==='X'?'X':+(r==='O'), I = r==='X'?'X':+(r==='I');
+    const txt = {F:'Voto facultativo',O:'Voto obrigatório',I:'Alistamento impedido (conscrito)',X:'Combinação impossível (don\'t care)'}[r];
+    h += `<tr id="tt${m}" class="${r==='X'?'dc':''}"><td>${m}</td><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td><td>${F}</td><td>${O}</td><td>${I}</td><td style="text-align:left">${txt}</td></tr>`;
+  }
+  t.innerHTML = h;
+}
+const GRAY = [0,1,3,2];
+function buildKM(){
+  let h = '<tr><th>AB \\ CD</th>' + GRAY.map(g=>`<th>${(g>>1)&1}${g&1}</th>`).join('') + '</tr>';
+  GRAY.forEach(r=>{
+    h += `<tr><th>${(r>>1)&1}${r&1}</th>`;
+    GRAY.forEach(cc=>{ const m=(r<<2)|cc, a=m>>3&1,b=m>>2&1,c=m>>1&1,d=m&1, v=regra(a,b,c,d);
+      const s = v==='X'?'X':(v==='F'?'1':'0');
+      h += `<td id="km${m}" class="${s==='1'?'one':s==='X'?'x':''}">${s}<div style="font:10px monospace;color:#94a3b8">m${m}</div></td>`; });
+    h += '</tr>';
+  });
+  document.getElementById('km').innerHTML = h;
+}
+
+const MSG = {
+  O:['VOTO OBRIGATÓRIO','O alistamento eleitoral e o voto são obrigatórios para você (CF, art. 14, § 1º, I). Se não puder votar, justifique a ausência. Confira sua situação no e-Título ou em tse.jus.br.'],
+  F:['VOTO FACULTATIVO','O alistamento e o voto são facultativos para você (CF, art. 14, § 1º, II): pode votar se quiser, mas não é obrigado(a).'],
+  I:['ALISTAMENTO IMPEDIDO NESTE PERÍODO','Conscritos não podem se alistar como eleitores durante o serviço militar obrigatório (CF, art. 14, § 2º). Ao terminar o serviço, procure a Justiça Eleitoral.'],
+  X:['ENTRADA INVÁLIDA','Combinação impossível: quem tem 70 anos ou mais (B=1) também tem 18 anos ou mais (A=1). Revise as respostas.']
+};
+function motivo(){ const {A,B,C,D}=S; if(!A&&B) return ''; if(D) return 'Motivo: conscrito em serviço militar obrigatório.'; if(!A) return 'Motivo: 16 ou 17 anos.'; if(B) return 'Motivo: 70 anos ou mais.'; if(!C) return 'Motivo: analfabeto(a).'; return 'Motivo: 18 a 69 anos, alfabetizado(a), não conscrito(a).'; }
+
+let C1,C2,C3;
+function render(){
+  document.querySelectorAll('.tog').forEach(b=>{ const v=S[b.dataset.v]; b.textContent=v; b.classList.toggle('on',!!v); });
+  const n = nets(); C1.update(n); C2.update(n); C3.update(n);
+  const r = regra(S.A,S.B,S.C,S.D);
+  const res = document.getElementById('res'); res.className = 'res '+r;
+  document.getElementById('rt').textContent = MSG[r][0];
+  document.getElementById('rm').textContent = MSG[r][1] + ' ' + motivo();
+  document.getElementById('rs').textContent = `A=${S.A} B=${S.B} C=${S.C} D=${S.D}  →  F=${n.F} O=${n.O} I=${n.I}`;
+  const m = S.A*8+S.B*4+S.C*2+S.D;
+  document.querySelectorAll('#tt tr').forEach(t=>t.classList.remove('cur')); document.getElementById('tt'+m).classList.add('cur');
+  document.querySelectorAll('.km td').forEach(t=>t.classList.remove('cur')); document.getElementById('km'+m).classList.add('cur');
+}
+document.querySelectorAll('.tog').forEach(b=>b.addEventListener('click',()=>{ S[b.dataset.v]^=1; document.getElementById('err').textContent=''; render(); }));
+function aplicar(){
+  const raw = document.getElementById('bits').value, s = raw.replace(/[\s,]/g,'');
+  const err = document.getElementById('err');
+  if (!/^[01]{4}$/.test(s)) { err.textContent = `⚠ Entrada inválida: "${raw}". Digite exatamente 4 dígitos 0/1 na ordem A B C D.`; return; }
+  err.textContent=''; ['A','B','C','D'].forEach((v,i)=>S[v]=+s[i]); render();
+}
+document.getElementById('aplicar').addEventListener('click',aplicar);
+document.getElementById('bits').addEventListener('keydown',e=>{ if(e.key==='Enter') aplicar(); });
+window.setBits = s => { ['A','B','C','D'].forEach((v,i)=>S[v]=+s[i]); render(); };
+
+C1 = buildC1(); C2 = buildC2(); C3 = buildC3(); buildTT(); buildKM();
+const q = new URLSearchParams(location.search).get('bits'); if (q && /^[01]{4}$/.test(q)) window.setBits(q);
+render();
+</script>
+</body>
+</html>

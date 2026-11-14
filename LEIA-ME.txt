@@ -1,0 +1,33 @@
+GS26_2 — Citizen Assist AI — Módulo de Decisão Lógica (Computer Science)
+Tema: orientação "Sou obrigado(a) a votar?" (CF/88, art. 14, §§ 1º e 2º)
+=========================================================================
+
+ARQUIVOS
+  Relatorio_GS26_2_Citizen_Assist_AI.pdf  -> relatório técnico (entregável principal)
+  citizen_assist_voto.py                  -> programa (Python 3.8+, sem dependências)
+  simulador_circuito.html                 -> simulador gráfico dos circuitos (abre no navegador)
+  prints/                                 -> prints de tela da simulação
+
+COMO EXECUTAR O PROGRAMA
+  python citizen_assist_voto.py              (menu interativo)
+  python citizen_assist_voto.py --bits 1010  (avalia A B C D direto)
+  python citizen_assist_voto.py --testar     (valida as 16 combinações)
+  * No Windows, se "python" não funcionar, use "py".
+
+COMO USAR O SIMULADOR
+  Dê dois cliques em simulador_circuito.html. Clique nas chaves A, B, C, D
+  ou digite os 4 bits e clique em "Aplicar". Atalho: simulador_circuito.html?bits=1100
+
+VARIÁVEIS (na data da eleição)
+  A=1: 18 anos ou mais      A=0: 16 ou 17 anos
+  B=1: 70 anos ou mais      B=0: menos de 70 anos
+  C=1: alfabetizado(a)      C=0: analfabeto(a)
+  D=1: conscrito em serviço militar obrigatório   D=0: não
+  A=0 e B=1 é impossível (don't care) e é rejeitado como entrada inválida.
+
+SAÍDAS
+  O = A·B'·C·D'          voto obrigatório
+  F = (D + A·B'·C)'      voto facultativo   (= A'D' + BD' + C'D')
+  I = D                  alistamento impedido (conscrito)
+
+AVISO: protótipo acadêmico, não é canal oficial da Justiça Eleitoral.
