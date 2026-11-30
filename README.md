@@ -54,3 +54,7 @@ Atalho por URL: `simulador_circuito.html?bits=1100`
 ## Autor
 
 Kayo Henderson, Ciência da Computação, FIAP.
+
+## Licença
+
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
